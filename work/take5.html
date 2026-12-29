@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Take 5 solver case study | Dharmil Karia</title>
+  <meta name="description" content="How a Monte Carlo solver plays a card game with hidden hands, and how I measured whether each version was better.">
+  <link rel="canonical" href="https://dharmil143.github.io/work/take5.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Dharmil Karia">
+  <meta property="og:title" content="Take 5 solver case study">
+  <meta property="og:description" content="How a Monte Carlo solver plays a card game with hidden hands, and how I measured whether each version was better.">
+  <meta property="og:url" content="https://dharmil143.github.io/work/take5.html">
+  <meta property="og:image" content="https://dharmil143.github.io/images/share.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="../fonts/mona-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../style.css">
+  <script>document.documentElement.classList.add('js');try{const t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t}catch{}</script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="site-head">
+    <div class="wrap">
+      <a class="name" href="../">Dharmil Karia</a>
+      <nav aria-label="Main">
+        <a href="../#experience">Experience</a>
+        <a href="../#projects">Projects</a>
+        <a href="../#skills">Skills</a>
+        <a href="../#contact">Contact</a>
+      </nav>
+      <button class="theme" type="button" aria-label="Switch theme">
+        <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="1.75"/><path d="M10 2a8 8 0 0 1 0 16z" fill="currentColor"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="wrap case-head">
+      <p class="soft">Take 5 solver</p>
+      <h1>Choosing well when most of the cards are hidden</h1>
+      <p class="lede">Take 5, also sold as 6 nimmt!, is a card game where everyone plays at once and you can’t see what the others hold. I built a solver that estimates what each of your cards will cost, then a website to play against it.</p>
+      <p class="actions"><a class="button" href="https://dharmil143.github.io/Take5/">Play it</a> <a href="https://github.com/dharmil143/Take5">View the code</a></p>
+      <dl class="case-facts">
+        <div><dt>Status</dt><dd>Live</dd></div>
+        <div><dt>Started</dt><dd>December 2026</dd></div>
+        <div><dt>Built with</dt><dd>Python, NumPy, Numba, JavaScript</dd></div>
+        <div><dt>Code</dt><dd>Public, on GitHub</dd></div>
+      </dl>
+    </div>
+
+    <section class="wrap split" aria-labelledby="problem">
+      <header><h2 id="problem">The problem</h2></header>
+      <div class="prose">
+        <p>Playing the card that looks safest this turn can leave you with a terrible hand later. To choose well, you have to think about the whole round, and about opponents whose cards you can’t see.</p>
+        <p>Working out every possibility isn’t practical, so the solver has to sample, and be honest about how sure it is.</p>
+        <figure><img class="shot" src="../images/take5-table.webp" width="1280" height="800" loading="lazy" alt="The game table with four rows of cards, the player’s hand and the solver’s cost estimate for each card."><figcaption>The solver’s view: what each card costs this turn, and by the end of the round.</figcaption></figure>
+      </div>
+    </section>
+
+    <section class="wrap split" aria-labelledby="how">
+      <header><h2 id="how">How it works</h2></header>
+      <div class="prose">
+        <ol class="steps">
+          <li><span><strong>Imagine the hidden cards.</strong> It deals opponents hands and playing styles that fit what they’ve played so far.</span></li>
+          <li><span><strong>Try every card.</strong> Each option is played out to the end of the round in the same imagined deals, so the comparison is fair.</span></li>
+          <li><span><strong>Drop the losers.</strong> Cards that are clearly worse are dropped early, and the remaining time goes to the close calls.</span></li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="wrap split" aria-labelledby="decisions">
+      <header><h2 id="decisions">Decisions</h2></header>
+      <div class="prose">
+        <div class="decisions">
+          <article><h3>Two engines, one behavior</h3><p>Python with Numba is fast to experiment with, but a website that calls it needs a server. I ported the engine to JavaScript and kept Python as the reference.</p><p class="cost"><b>The cost:</b> every change is made twice. Tests check that both engines give the same decisions and numbers.</p></article>
+          <article><h3>The solver can’t peek</h3><p>The real game state and what a player can observe are separate types. The solver only receives the second.</p><p class="cost"><b>The cost:</b> more code than passing the whole game around, but a leak of hidden cards would have made every result meaningless.</p></article>
+          <article><h3>Compare on identical deals</h3><p>Strategies play the same games from every seat, so less of the difference is luck and smaller improvements show up.</p><p class="cost"><b>The cost:</b> simulations have to be planned around fixed deals and seats.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap split" aria-labelledby="proof">
+      <header><h2 id="proof">Did each version get better?</h2></header>
+      <div class="prose">
+        <p>Each version played 480 four-player games against two opponents it had no model of. The bars are 95% confidence intervals, and the time is per decision.</p>
+        <figure><h3>Against the first solver</h3><div class="scroll" tabindex="0" role="region" aria-label="Chart: against the first solver"><svg class="chart" viewBox="0 0 680 262" role="img" aria-label="Points per round compared with the first solver, against the first solver. Same solver, three times the simulations: -0.38 plus or minus 0.29; Adds a smarter model of opponents: -0.59 plus or minus 0.32; Also learns from the cards they’ve played: -0.84 plus or minus 0.28"><path class="axis" d="M279 8V212"/><text class="muted" text-anchor="middle" x="279" y="232">−1.2</text><path class="axis" d="M367 8V212"/><text class="muted" text-anchor="middle" x="367" y="232">−0.9</text><path class="axis" d="M455 8V212"/><text class="muted" text-anchor="middle" x="455" y="232">−0.6</text><path class="axis" d="M543 8V212"/><text class="muted" text-anchor="middle" x="543" y="232">−0.3</text><path class="zero" d="M631 8V212"/><text class="muted" text-anchor="middle" x="631" y="232">0</text><text class="muted" x="279" y="255">Points per round, compared with the first solver. Lower is better.</text><g class=""><text class="strong" x="0" y="37">Three times</text><text class="strong" x="0" y="55">the simulations</text><text class="muted" x="135" y="46">11 ms</text><path class="range" d="M434.5 40H604.4"/><circle class="dot" cx="519.4" cy="40" r="6"/></g><g class=""><text class="strong" x="0" y="105">Smarter model</text><text class="strong" x="0" y="123">of opponents</text><text class="muted" x="135" y="114">6 ms</text><path class="range" d="M364.2 108H551.6"/><circle class="dot" cx="457.9" cy="108" r="6"/></g><g class="now"><text class="strong" x="0" y="173">Also learns from</text><text class="strong" x="0" y="191">cards played</text><text class="muted" x="135" y="182">14 to 18 ms</text><path class="range" d="M302.7 176H466.7"/><circle class="dot" cx="384.7" cy="176" r="6"/></g></svg></div></figure>
+        <figure><h3>Against a planning opponent</h3><div class="scroll" tabindex="0" role="region" aria-label="Chart: against a planning opponent"><svg class="chart" viewBox="0 0 680 262" role="img" aria-label="Points per round compared with the first solver, against a planning opponent. Same solver, three times the simulations: -0.67 plus or minus 0.36; Adds a smarter model of opponents: -0.53 plus or minus 0.38; Also learns from the cards they’ve played: -0.8 plus or minus 0.37"><path class="axis" d="M279 8V212"/><text class="muted" text-anchor="middle" x="279" y="232">−1.2</text><path class="axis" d="M367 8V212"/><text class="muted" text-anchor="middle" x="367" y="232">−0.9</text><path class="axis" d="M455 8V212"/><text class="muted" text-anchor="middle" x="455" y="232">−0.6</text><path class="axis" d="M543 8V212"/><text class="muted" text-anchor="middle" x="543" y="232">−0.3</text><path class="zero" d="M631 8V212"/><text class="muted" text-anchor="middle" x="631" y="232">0</text><text class="muted" x="279" y="255">Points per round, compared with the first solver. Lower is better.</text><g class=""><text class="strong" x="0" y="37">Three times</text><text class="strong" x="0" y="55">the simulations</text><text class="muted" x="135" y="46">11 ms</text><path class="range" d="M329.1 40H539.9"/><circle class="dot" cx="434.5" cy="40" r="6"/></g><g class=""><text class="strong" x="0" y="105">Smarter model</text><text class="strong" x="0" y="123">of opponents</text><text class="muted" x="135" y="114">6 ms</text><path class="range" d="M364.2 108H586.8"/><circle class="dot" cx="475.5" cy="108" r="6"/></g><g class="now"><text class="strong" x="0" y="173">Also learns from</text><text class="strong" x="0" y="191">cards played</text><text class="muted" x="135" y="182">14 to 18 ms</text><path class="range" d="M288.1 176H504.8"/><circle class="dot" cx="396.4" cy="176" r="6"/></g></svg></div></figure>
+        <p>The current version, in yellow, costs about 0.8 fewer points a round than the first solver did. Part of that comes from using more time: at similar computing time, its lead isn’t statistically established.</p>
+      </div>
+    </section>
+
+    <section class="wrap split" aria-labelledby="next">
+      <header><h2 id="next">What I don’t know</h2></header>
+      <div class="prose">
+        <p>I haven’t measured it against people. The solver assumes opponents play a bit like its own models, and real players may not. It also minimizes points, which isn’t quite the same as maximizing the chance of winning.</p>
+      </div>
+    </section>
+
+    <nav class="wrap next-case" aria-label="Case studies"><a href="../#projects">All projects</a> <a href="routes.html">Next: Grofit Routes</a></nav>
+  </main>
+
+  <footer class="contact">
+    <div class="wrap">
+      <h2>Want to talk through any of this?</h2>
+      <p class="actions">
+        <a class="button" href="../#contact">Get in touch</a>
+        <a href="../Dharmil_Karia_Resume.pdf">Resume (PDF)</a>
+        <a href="https://www.linkedin.com/in/dharmilkaria">LinkedIn</a>
+        <a href="https://github.com/dharmil143">GitHub</a>
+      </p>
+    </div>
+  </footer>
+
+  <script type="module" src="../js/site.js"></script>
+</body>
+</html>

@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Grofit case study | Dharmil Karia</title>
+  <meta name="description" content="How Grofit turns a customer’s message into a priced quotation without letting an AI model near the money.">
+  <link rel="canonical" href="https://dharmil143.github.io/work/grofit.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Dharmil Karia">
+  <meta property="og:title" content="Grofit case study">
+  <meta property="og:description" content="How Grofit turns a customer’s message into a priced quotation without letting an AI model near the money.">
+  <meta property="og:url" content="https://dharmil143.github.io/work/grofit.html">
+  <meta property="og:image" content="https://dharmil143.github.io/images/share.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="../fonts/mona-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../style.css">
+  <script>document.documentElement.classList.add('js');try{const t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t}catch{}</script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="site-head">
+    <div class="wrap">
+      <a class="name" href="../">Dharmil Karia</a>
+      <nav aria-label="Main">
+        <a href="../#experience">Experience</a>
+        <a href="../#projects">Projects</a>
+        <a href="../#skills">Skills</a>
+        <a href="../#contact">Contact</a>
+      </nav>
+      <button class="theme" type="button" aria-label="Switch theme">
+        <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="1.75"/><path d="M10 2a8 8 0 0 1 0 16z" fill="currentColor"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="wrap case-head">
+      <p class="soft">Grofit</p>
+      <h1>Letting AI read the order, but never set the price</h1>
+      <p class="lede">Grofit is a web app for businesses in India that quote prices over WhatsApp. It turns a customer’s message or a photo of a handwritten list into a quotation the business can check and send.</p>
+      <dl class="case-facts">
+        <div><dt>Status</dt><dd>In development, no users yet</dd></div>
+        <div><dt>Started</dt><dd>November 2026</dd></div>
+        <div><dt>Built with</dt><dd>Next.js, TypeScript, Prisma, Supabase PostgreSQL, OpenRouter</dd></div>
+        <div><dt>Code</dt><dd>Private. I’m happy to walk you through it.</dd></div>
+      </dl>
+    </div>
+
+    <section class="wrap split" aria-labelledby="problem">
+      <header><h2 id="problem">The problem</h2></header>
+      <div class="prose">
+        <p>Wholesalers and distributors get orders as chat messages: misspelled, half in Hindi, with sizes and quantities run together. Someone has to work out which products are meant, find the rate agreed with that customer, add GST and type up a quotation.</p>
+        <p>An AI model is good at reading the message. It’s also capable of inventing an item or a price, and a wrong quotation costs the business real money.</p>
+        <figure><img class="shot" src="../images/grofit-home.webp" width="1600" height="1000" loading="lazy" alt="Grofit’s home page: a customer’s message in Hindi and English beside the quotation made from it."><figcaption>Grofit’s home page, running on my computer. The businesses and prices are samples.</figcaption></figure>
+      </div>
+    </section>
+
+    <section class="wrap split" aria-labelledby="how">
+      <header><h2 id="how">How it works</h2></header>
+      <div class="prose">
+        <ol class="steps">
+          <li><span><strong>Hide what isn’t needed.</strong> Phone numbers and email addresses are masked before the message goes to a model.</span></li>
+          <li><span><strong>Read.</strong> The model copies out the words for each item and its quantity. It isn’t asked for prices.</span></li>
+          <li><span><strong>Check.</strong> Anything the model returns that the message doesn’t support is dropped or marked for a person.</span></li>
+          <li><span><strong>Match.</strong> Each item is matched to the business’s own products. If two fit, Grofit asks.</span></li>
+          <li><span><strong>Price.</strong> Application code applies the customer’s rate and GST in whole paise.</span></li>
+          <li><span><strong>Send.</strong> The business reviews the quotation, then shares a PDF link on WhatsApp.</span></li>
+        </ol>
+        <figure><img class="shot" src="../images/grofit-pdf.webp" width="1450" height="850" loading="lazy" alt="A sample quotation PDF with item lines, GST and the total in words, beside controls for layout and color."><figcaption>The PDF a customer receives. The business picks its layout and color.</figcaption></figure>
+      </div>
+    </section>
+
+    <section class="wrap split" aria-labelledby="decisions">
+      <header><h2 id="decisions">Decisions</h2></header>
+      <div class="prose">
+        <div class="decisions">
+          <article><h3>The model points; the code decides</h3><p>The model’s answer is treated like user input. It has to refer to words that are really in the message, and rates only ever come from the catalog.</p><p class="cost"><b>The cost:</b> more questions for the person. An unusual but correct reading can get flagged, and I chose that over a confident mistake.</p></article>
+          <article><h3>Two models read every photo</h3><p>Handwriting is where models misread digits. Two different models read each photo, and when they disagree on a number, a person settles it.</p><p class="cost"><b>The cost:</b> each photo needs at least two model calls instead of one.</p></article>
+          <article><h3>Money is whole numbers</h3><p>Prices are kept as whole paise in a separate pricing package, so there are no floating-point rounding surprises in a tax calculation.</p><p class="cost"><b>The cost:</b> every amount has to be converted at the edges, and the code is wordier.</p></article>
+          <article><h3>Data is separated twice</h3><p>A Prisma extension adds the business to every query. PostgreSQL’s row-level security checks it again, using a database role that can’t bypass the rule.</p><p class="cost"><b>The cost:</b> every new table needs a policy and a grant. A test fails until both exist.</p></article>
+        </div>
+        <div class="demo" id="tenancy" hidden>
+          <h3>Forget a filter and see what happens</h3>
+          <p class="soft small">An illustration with made-up rows. You’re signed in as Sharma Traders.</p>
+          <div class="choices">
+            <label><input type="checkbox" name="app" checked> The app filters by business</label>
+            <label><input type="checkbox" name="db" checked> The database enforces row-level security</label>
+          </div>
+          <table><thead><tr><th scope="col">Business</th><th scope="col">Product</th><th scope="col">Rate</th></tr></thead><tbody></tbody></table>
+          <p class="result" role="status"></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap split" aria-labelledby="proof">
+      <header><h2 id="proof">How I know it works</h2></header>
+      <div class="prose">
+        <ul class="facts"><li>About 1,050 automated tests, including the pricing rules and tenant isolation.</li><li>Evaluations on made-up messages and photos decide which models to use, so a model change is a measured choice.</li><li>Every pull request runs CI and gets an automated review from Claude.</li></ul>
+      </div>
+    </section>
+
+    <section class="wrap split" aria-labelledby="next">
+      <header><h2 id="next">What isn’t proven yet</h2></header>
+      <div class="prose">
+        <p>No business uses Grofit yet. The evaluations use messages I made up, and real ones will be messier. The next step is to watch real people use it and find out where they stop trusting it.</p>
+      </div>
+    </section>
+
+    <nav class="wrap next-case" aria-label="Case studies"><a href="../#projects">All projects</a> <a href="take5.html">Next: Take 5 solver</a></nav>
+  </main>
+
+  <footer class="contact">
+    <div class="wrap">
+      <h2>Want to talk through any of this?</h2>
+      <p class="actions">
+        <a class="button" href="../#contact">Get in touch</a>
+        <a href="../Dharmil_Karia_Resume.pdf">Resume (PDF)</a>
+        <a href="https://www.linkedin.com/in/dharmilkaria">LinkedIn</a>
+        <a href="https://github.com/dharmil143">GitHub</a>
+      </p>
+    </div>
+  </footer>
+
+  <script type="module" src="../js/site.js"></script>
+  <script type="module" src="../js/tenancy.js"></script>
+</body>
+</html>

@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Grofit Routes case study | Dharmil Karia</title>
+  <meta name="description" content="Planning delivery routes with Google’s optimizer while keeping the dispatcher in charge and the costs capped.">
+  <link rel="canonical" href="https://dharmil143.github.io/work/routes.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Dharmil Karia">
+  <meta property="og:title" content="Grofit Routes case study">
+  <meta property="og:description" content="Planning delivery routes with Google’s optimizer while keeping the dispatcher in charge and the costs capped.">
+  <meta property="og:url" content="https://dharmil143.github.io/work/routes.html">
+  <meta property="og:image" content="https://dharmil143.github.io/images/share.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="../fonts/mona-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../style.css">
+  <script>document.documentElement.classList.add('js');try{const t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t}catch{}</script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="site-head">
+    <div class="wrap">
+      <a class="name" href="../">Dharmil Karia</a>
+      <nav aria-label="Main">
+        <a href="../#experience">Experience</a>
+        <a href="../#projects">Projects</a>
+        <a href="../#skills">Skills</a>
+        <a href="../#contact">Contact</a>
+      </nav>
+      <button class="theme" type="button" aria-label="Switch theme">
+        <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="1.75"/><path d="M10 2a8 8 0 0 1 0 16z" fill="currentColor"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="wrap case-head">
+      <p class="soft">Grofit Routes</p>
+      <h1>Route planning that a dispatcher can overrule</h1>
+      <p class="lede">Grofit Routes helps a distributor plan a day’s deliveries: which vehicle takes which order, in what sequence, and how each driver gets the route.</p>
+      <dl class="case-facts">
+        <div><dt>Status</dt><dd>In development, no users yet</dd></div>
+        <div><dt>Started</dt><dd>December 2026</dd></div>
+        <div><dt>Built with</dt><dd>Next.js, TypeScript, Prisma, Supabase PostgreSQL, Google Maps Platform</dd></div>
+        <div><dt>Code</dt><dd>Private. I’m happy to walk you through it.</dd></div>
+      </dl>
+    </div>
+
+    <section class="wrap split" aria-labelledby="problem">
+      <header><h2 id="problem">The problem</h2></header>
+      <div class="prose">
+        <p>A good route on paper can be wrong on the ground. The dispatcher knows that one customer wants an early drop, or that a driver knows an area. A planner that can’t be overruled won’t get used.</p>
+        <p>Drivers are the other half of it. They need the route on a phone in the morning, without installing an app or making an account.</p>
+      </div>
+    </section>
+
+    <section class="wrap split" aria-labelledby="how">
+      <header><h2 id="how">How it works</h2></header>
+      <div class="prose">
+        <ol class="steps">
+          <li><span><strong>Set up the day.</strong> Add storage locations, vehicles and deliveries by hand or from a spreadsheet.</span></li>
+          <li><span><strong>Plan.</strong> Google Route Optimization assigns stops to vehicles and puts them in order.</span></li>
+          <li><span><strong>Adjust.</strong> The dispatcher moves or locks stops, and the times are calculated again.</span></li>
+          <li><span><strong>Send.</strong> Each driver gets a WhatsApp link that opens the route in Google Maps.</span></li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="wrap split" aria-labelledby="decisions">
+      <header><h2 id="decisions">Decisions</h2></header>
+      <div class="prose">
+        <div class="decisions">
+          <article><h3>Buy the optimizer</h3><p>I had planned to write the route planner myself. After a trial with 30 deliveries in Mumbai, I chose Google’s.</p><p class="cost"><b>The cost:</b> a bill that grows with use, and a dependency I don’t control. Each delivery day can be planned three times, which caps it.</p></article>
+          <article><h3>Locks always win</h3><p>Whatever the dispatcher fixes stays fixed. The optimizer only fills in what was left open.</p><p class="cost"><b>The cost:</b> the plan can be longer than the best one the optimizer could find.</p></article>
+          <article><h3>Driver links that can do very little</h3><p>A driver has no account, so the link is the key. It reaches only two database functions and expires at the end of the day after the delivery.</p><p class="cost"><b>The cost:</b> a late driver needs a new link, and every new driver feature has to pass through that narrow opening.</p></article>
+          <article><h3>Store the place ID, not the place</h3><p>Google’s terms limit what can be saved. The app keeps a place’s ID and deletes looked-up positions after 28 days.</p><p class="cost"><b>The cost:</b> positions have to be looked up again.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap split" aria-labelledby="proof">
+      <header><h2 id="proof">How I know it works</h2></header>
+      <div class="prose">
+        <ul class="facts"><li>About 175 automated tests.</li><li>A test reads the schema and fails if a table that belongs to a business has no row-level security, policy or grant.</li><li>A separate check runs against the real database to confirm businesses can’t see each other’s data.</li></ul>
+      </div>
+    </section>
+
+    <section class="wrap split" aria-labelledby="next">
+      <header><h2 id="next">What isn’t proven yet</h2></header>
+      <div class="prose">
+        <p>No distributor uses it yet. Thirty trial deliveries were enough to choose an optimizer, but not to show that the routes hold up in real traffic.</p>
+      </div>
+    </section>
+
+    <nav class="wrap next-case" aria-label="Case studies"><a href="../#projects">All projects</a> <a href="veridia.html">Next: Republic of Veridia</a></nav>
+  </main>
+
+  <footer class="contact">
+    <div class="wrap">
+      <h2>Want to talk through any of this?</h2>
+      <p class="actions">
+        <a class="button" href="../#contact">Get in touch</a>
+        <a href="../Dharmil_Karia_Resume.pdf">Resume (PDF)</a>
+        <a href="https://www.linkedin.com/in/dharmilkaria">LinkedIn</a>
+        <a href="https://github.com/dharmil143">GitHub</a>
+      </p>
+    </div>
+  </footer>
+
+  <script type="module" src="../js/site.js"></script>
+</body>
+</html>
